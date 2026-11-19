@@ -91,7 +91,9 @@ def index(state: State) -> Page:
                         "Artist:", TextBox("user_artist", state.artist),
                         "Genre:", TextBox("user_genre", state.genre),
                         Button("Search","search"), "\n", 
-                        CheckBox("user_as_songs", state.as_songs), "Display as songs"])
+                        CheckBox("user_as_songs", state.as_songs), "Display as songs \n",
+                        Button("Personal Recs", "to_personal_recs"),
+                        Button("Saved", "to_saved")])
 
 
 def filter_artist(albums: list[Album], artist: str) -> list[Album]:
@@ -100,15 +102,17 @@ def filter_artist(albums: list[Album], artist: str) -> list[Album]:
         if artist in album.songs[0].artist:
             filtered_albums.append(album)
     return filtered_albums
+
 filter_test = [Album("", [Song("bug","","","pop"), Song("bug","","","rock")]), Album("",[Song("fly","","","rock")]),
                Album("", [Song("ick","","","jazz")]), Album("", [Song("bug;fly", "","","rock")])]
 
 assert_equal(filter_artist(filter_test, "fly"), [Album("",[Song("fly","","","rock")]), Album("", [Song("bug;fly", "","","rock")])])
+
 def filter_genre(albums: list[Album], genre: str) -> list[Album]:
     filtered_albums = []
     for album in albums:
         for song in album.songs:
-            if genre == song.genre:
+            if genre.lower() == song.genre.lower():
                 filtered_albums.append(album)
     return filtered_albums
 
@@ -127,19 +131,25 @@ def search(state: State, user_artist: str, user_genre: str, user_as_songs: bool)
         return Page(state,[Header("NO RESULTS :("),
                            "No music was found that matched your search criteria. Please try a different option. \n",
                            Button("Back", "to_home")])
+    
     else:
         
         results = ""
         if state.as_songs:
             songs_results = []
+            count = 0
             for album in state.albums:
                 for song in album.songs:
-                    songs_results.append(song)
-            if len(song_results) >= 10:
+                    if not songs_results:
+                        songs_results.append(song)
+                    if song.title != songs_results[count].title:
+                        songs_results.append(song)
+                        count += 1
+            if len(songs_results) >= 10:
                 for i in range(10):
                     results += songs_results[i].title + " by " + songs_results[i].artist + "\n"
             else:
-                for song in song_results:
+                for song in songs_results:
                     results += song.title + " by " + song.artist + "\n"
         else:
             if len(state.albums) >= 10:
@@ -149,12 +159,52 @@ def search(state: State, user_artist: str, user_genre: str, user_as_songs: bool)
                 for album in state.albums:
                     results += album.title + " by " + album.songs[0].artist + "\n"
         return Page(state, [Header("Results:"),
-                            (results),
+                            results,
                             Button("Back", "to_home")])
 
 @route
 def to_home(state: State) -> Page:
     state.albums = ALBUMS
     return index(state)
+
+@route
+def to_personal_recs(state: State) -> Page:
+    
+    return Page(state, [Header("My favorites"),
+                        "Albums:" + "\n",
+                        "A Walk Accross the Rooftops By The Blue Nile \n",
+                        "One Second By Yello \n",
+                        "The Plastic Age by The Buggles \n",
+                        Button("Back", "to_home")] )
+
+
+#def remove(state: State, ) -> 
+
+def display_saved_album(album: Album) -> PageContent:
+    return Div(Header(album.title),
+               "Artist: " + album.songs[0].artist + "\n",
+               "Genre: " + album.songs[0].genre + "\n",
+               Button("Remove", "remove"))
+
+def display_saved_song(song: Song) -> PageContent:
+    return Div(Header(song.title),
+               "Artist: " + song.artist + "\n",
+               "Genre: " + song.genre + "\n",
+               Button("Remove", "remove"))
+
+@route
+def to_saved(state: State) -> Page:
+    '''
+    Displays the songs and albums that the user has saved
+    '''
+    no_saved_message = "You have not saved any songs or albums yet."
+    if state.saved_songs or state.saved_albums:
+        pass
+        #for song in saved_songs:
+              
+    else:  
+        return Page(state, [Header("Saved: "),
+                            no_saved_message,
+                            Button("Back", "to_home")])
 
 start_server(State("","", False, ALBUMS,[],[]))
