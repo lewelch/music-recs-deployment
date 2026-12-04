@@ -357,11 +357,13 @@ def to_personal_recs(state: State) -> Page:
     displayed_album_recs = []
     for album in album_recs:
         if album not in state.saved_albums:
-            album_songs_info = [album.songs[0].artist, album.songs[0].album, album.songs[0].title, album.songs[0].genre]
+            album_songs = []
+            for song in album.songs:
+                album_songs.append([song.artist, song.album, song.title, song.genre])
             displayed_album_recs.append(Div(change_text_size(bold(album.title),30),"\n",
                                        "Artist: " + album.songs[0].artist + "\n",
                                        "Genre: " + album.songs[0].genre + "\n",
-                                       Button("Save", save_album, Argument("album_info", [[album.title], album_songs_info]))))
+                                       Button("Save", save_album, Argument("album_info", [[album.title], album_songs]))))
     displayed_song_recs = []
     for song in song_recs:
         if song not in state.saved_songs:
@@ -491,16 +493,16 @@ def to_saved(state: State) -> Page:
                 song_displays.append(Div(change_text_size(bold(song.title), 30), "\n",
                                      "Artist: " + song.artist + "\n",
                                      "Genre: " + song.genre + "\n",
-                                     Button("Remove", "remove_song", Argument("song_info", song_information))))
+                                     Button("Remove", "remove_song", Argument("song_info", [song_information]))))
         if state.saved_albums:
             for album in state.saved_albums:
                 album_songs = []
                 for song in album.songs:
                     album_songs.append([song.artist, song.album, song.title, song.genre])
-                album_displays.append(change_background_color(Div(change_text_size(bold(album.title), 30), "\n",
+                album_displays.append(Div(change_text_size(bold(album.title), 30), "\n",
                                       "Artist: " + album.songs[0].artist + "\n",
                                       "Genre: " + album.songs[0].genre + "\n",
-                                      Button("Remove", "remove_album", Argument("album_info", [[album.title],album_songs]))),"blue"))
+                                      Button("Remove", "remove_album", Argument("album_info", [[album.title],album_songs]))))
         if not song_displays:
             song_displays = ["You have not saved any songs."]
         if not album_displays:
