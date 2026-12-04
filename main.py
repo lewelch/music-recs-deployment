@@ -70,7 +70,8 @@ def create_songs(songs: list[list[str]]) -> list[Song]:
     for song in songs:
         new_songs.append(Song(song[0], song[1], song[2], song[3]))
     return new_songs
-assert_equal(create_songs([["test","This is a test","Can You Tell?","Emo"]]), [Song("test", "This is a test", "Can You Tell?", "Emo")])
+assert_equal(create_songs([["test","This is a test","Can You Tell?","Emo"]]),
+             [Song("test", "This is a test", "Can You Tell?", "Emo")])
 
 def create_albums(songs: list[Song]) -> list[Album]:
     '''
@@ -97,9 +98,10 @@ def create_albums(songs: list[Song]) -> list[Album]:
 
 test_songs = [Song("test", "This is a test", "Can You Tell?", "Emo"), Song("test", "This is a test", "Hello?", "Emo"),
               Song("test", "This isn't a test", "See", "Emo"), Song(":D", "This is a test", "Yippee", "Pop")]
-assert_equal(create_albums(test_songs),[Album("This is a test", [Song("test", "This is a test", "Can You Tell?", "Emo"), Song("test", "This is a test", "Hello?", "Emo")]),
-                                          Album("This isn't a test", [Song("test", "This isn't a test", "See", "Emo")]),
-                                          Album("This is a test", [Song(":D", "This is a test", "Yippee", "Pop")])])
+assert_equal(create_albums(test_songs),[Album("This is a test", [Song("test", "This is a test", "Can You Tell?", "Emo"),
+                                                                 Song("test", "This is a test", "Hello?", "Emo")]),
+                                        Album("This isn't a test", [Song("test", "This isn't a test", "See", "Emo")]),
+                                        Album("This is a test", [Song(":D", "This is a test", "Yippee", "Pop")])])
 
 def create_artists(songs: list[Song]) -> list[str]:
     '''
@@ -169,7 +171,8 @@ def index(state: State) -> Page:
                         "Artist:", TextBox("user_artist", state.artist),
                         "Genre:", TextBox("user_genre", state.genre),
                         Button("Search","search"), "\n", 
-                        CheckBox("user_as_songs", state.as_songs), "Display as songs (Will display as albums otherwise) \n",
+                        CheckBox("user_as_songs", state.as_songs),
+                        "Display as songs (Will display as albums otherwise) \n",
                         Button("Personal Recs", "to_personal_recs"),
                         Button("Search Info", "to_search_info"),
                         Button("Saved", "to_saved")])
@@ -195,7 +198,8 @@ def filter_artist(albums: list[Album], artist: str) -> list[Album]:
 filter_test = [Album("", [Song("bug","","","pop"), Song("bug","","","rock")]), Album("",[Song("fly","","","rock")]),
                Album("", [Song("ick","","","jazz")]), Album("", [Song("bug;fly", "","","rock")])]
 
-assert_equal(filter_artist(filter_test, "fly"), [Album("",[Song("fly","","","rock")]), Album("", [Song("bug;fly", "","","rock")])])
+assert_equal(filter_artist(filter_test, "fly"), [Album("",[Song("fly","","","rock")]),
+                                                 Album("", [Song("bug;fly", "","","rock")])])
 
 def filter_genre(albums: list[Album], genre: str) -> list[Album]:
     '''
@@ -215,8 +219,9 @@ def filter_genre(albums: list[Album], genre: str) -> list[Album]:
                 filtered_albums.append(album)
     return filtered_albums
 
-assert_equal(filter_genre(filter_test, "rock"),[Album("", [Song("bug","","","pop"), Song("bug","","","rock")]), Album("",[Song("fly","","","rock")]),
-                                                  Album("", [Song("bug;fly", "","","rock")])])
+assert_equal(filter_genre(filter_test, "rock"),[Album("", [Song("bug","","","pop"), Song("bug","","","rock")]),
+                                                Album("",[Song("fly","","","rock")]),
+                                                Album("", [Song("bug;fly", "","","rock")])])
 @route
 def search(state: State, user_artist: str, user_genre: str, user_as_songs: bool) -> Page:
     '''
@@ -282,10 +287,11 @@ def results(state: State) -> list[PageContent]:
                     count += 1
         indexes = random_ten(len(songs_results))
         for index in indexes:
+            song_info = [songs_results[index].artist, songs_results[index].album, songs_results[index].title, songs_results[index].genre]
             results.append(Div(change_text_size(bold(songs_results[index].title),30), "\n",
                            "Artist: " + songs_results[index].artist + "\n",
                            "Genre: " + songs_results[index].genre + "\n",
-                           Button("Save", "save_song", Argument("song_info",[songs_results[index].artist, songs_results[index].album, songs_results[index].title, songs_results[index].genre]))))
+                           Button("Save", "save_song", Argument("song_info", song_info))))
     else:
         indexes = random_ten(len(state.albums))
         for index in indexes:
@@ -344,14 +350,14 @@ def to_personal_recs(state: State) -> Page:
     Returns:
         Page: the personal_recs page
     '''
-    song_recs = [Song("Pet Shop Boys", "Discography: The Complete Singles Collection", "It's Alright", "synth-pop"),
+    song_recs = [Song("Pet Shop Boys", "Discography: The Complete Singles Collection", "Its Alright", "synth-pop"),
                  Song("Yello", "One Second", "The Rhythm Divine", "synth-pop"),
-                 Song("The Art Of Noise", "Who's Afraid of The Art of Noise?", "Moments In Love", "synth-pop"),
+                 Song("The Art Of Noise", "Whos Afraid of The Art of Noise?", "Moments In Love", "synth-pop"),
                  Song("The Buggles", "The Age Of Plastic", "Johnny On The Monorail", "synth-pop"),
                  Song("The Blue Nile", "A Walk Accross the Rooftops", "Tinseltown in the Rain", "synth-pop")]
     album_recs = [Album("Discography: The Complete Singles Collection",[song_recs[0]]),
                   Album("One Second", [song_recs[1]]),
-                  Album("Who's Afraid of The Art of Noise?", [song_recs[2]]),
+                  Album("Whos Afraid of The Art of Noise?", [song_recs[2]]),
                   Album("The Age Of Plastic", [song_recs[3]]),
                   Album("A Walk Accross the Rooftops", [song_recs[4]])]
     displayed_album_recs = []
@@ -468,7 +474,8 @@ def remove_song(state: State, song_info: list[str]) -> Page:
     Returns:
         Page: the page of saved music
     '''
-    song = Song(song_info[0], song_info[1], song_info[2], song_info[3])
+    song_info = song_info[0].replace("[","").replace("]","").replace("'", "").split(",")
+    song = Song(song_info[0].strip(), song_info[1].strip(), song_info[2].strip(), song_info[3].strip())
     state.saved_songs.remove(song)
     return to_saved(state)
 
