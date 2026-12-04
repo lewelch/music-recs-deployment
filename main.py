@@ -541,6 +541,7 @@ def to_search_info(state: State) -> Page:
                        "Due to issues with loading the site, there a limited dataset of music being used.",
                        "You can search for the following artists and genres though. \n",
                        Details("Artists", ARTISTS),
-                       Details("Genres", GENRES)])
+                       Details("Genres", GENRES), 
+                       Button("Back", "to_home")])
 
 start_server(State("","", False, ALBUMS,[],[]))
